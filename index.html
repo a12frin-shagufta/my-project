@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sorry Every Second</title>
+  <style>
+    :root {
+      --bg: #0f172a;        /* slate-900 */
+      --card: #111827;      /* gray-900 */
+      --muted: #94a3b8;     /* slate-400 */
+      --text: #e5e7eb;      /* gray-200 */
+      --accent: #22d3ee;    /* cyan-400 */
+      --accent-2: #60a5fa;  /* blue-400 */
+      --ring: rgba(96,165,250,.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: radial-gradient(1200px 800px at 20% 10%, #0b1220 0%, var(--bg) 60%),
+                  radial-gradient(800px 600px at 90% 90%, #0b1930 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial;
+    }
+
+    .wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(820px, 95vw);
+      background: linear-gradient(180deg, #0b1020 0%, var(--card) 100%);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 24px 24px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34,211,238,.7); }
+      70% { box-shadow: 0 0 0 12px rgba(34,211,238,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); }
+    }
+
+    .controls {
+      display: flex; gap: 10px; flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      cursor: pointer;
+      transition: transform .06s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    button:hover {
+      border-color: rgba(96,165,250,.5);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+    button:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #0a0f1e;
+    }
+
+    .body {
+      padding: 8px 24px 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .now {
+      padding: 18px;
+      border: 1px dashed rgba(255,255,255,.12);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(96,165,250,.06);
+    }
+    .now .msg {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: .3px;
+      line-height: 1.2;
+    }
+    .now .sub {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stats {
+      display: flex; gap: 18px; flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 0 4px;
+    }
+    .stats strong { color: var(--text); }
+
+    .log {
+      max-height: 300px;
+      overflow: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02);
+      padding: 10px;
+      scrollbar-width: thin;
+    }
+    .row {
+      display: flex; justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .row:not(:last-child) { margin-bottom: 6px; }
+    .row:hover { background: rgba(255,255,255,.04); transform: translateY(-1px); }
+
+    .apology { font-weight: 600; }
+    .time { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .footer {
+      padding: 14px 24px 22px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      background: linear-gradient(0deg, rgba(255,255,255,.02), transparent);
+    }
+    .hint { opacity: .9; }
+    .counter {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(34,211,238,.15);
+      color: #a5f3fc;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" role="application" aria-label="Sorry generator">
+      <header class="header">
+        <div class="title">
+          <span class="pulse" aria-hidden="true"></span>
+          Sorry, once per second
+        </div>
+        <div class="controls">
+          <button id="startBtn" class="btn-primary" aria-pressed="false">Start</button>
+          <button id="stopBtn" aria-pressed="false">Stop</button>
+          <button id="resetBtn">Reset</button>
+        </div>
+      </header>
+
+      <section class="body">
+        <div class="now" aria-live="polite">
+          <div>
+            <div class="msg" id="currentMsg">—</div>
+            <div class="sub">Latest apology updates every second when running.</div>
+          </div>
+          <div class="counter" id="count">0</div>
+        </div>
+
+        <div class="stats">
+          <div>Total apologies: <strong id="total">0</strong></div>
+          <div>Status: <strong id="status">Idle</strong></div>
+          <div>Started at: <strong id="startedAt">—</strong></div>
+        </div>
+
+        <div class="log" id="log" aria-label="Apology history"></div>
+      </section>
+
+      <footer class="footer">
+        <div class="hint">Tip: Press <kbd>Space</kbd> to Start/Stop.</div>
+        <div class="hint">Made with HTML, CSS & JS.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn  = document.getElementById('stopBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const logEl    = document.getElementById('log');
+      const current  = document.getElementById('currentMsg');
+      const totalEl  = document.getElementById('total');
+      const statusEl = document.getElementById('status');
+      const startedAtEl = document.getElementById('startedAt');
+      const countEl  = document.getElementById('count');
+
+      let timer = null;
+      let total = 0;
+      let startedAt = null;
+
+      const APOLOGIES = [
+        "Sorry", "I'm sorry", "So sorry", "Really sorry", "Meri galti, sorry",
+        "Maaf kijiye", "क्षमा कीजिए", "மன்னிக்கவும்", "क्षमस्व", "দুঃখিত",
+        "క్షమించండి", "ക്ഷമിക്കണം", " ಕ್ಷಮಿಸಿ", "죄송합니다", "すみません",
+        "Desculpa", "Pardon", "Entschuldigung"
+      ];
+
+      function fmtTime(d) {
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function addApology() {
+        const msg = APOLOGIES[Math.floor(Math.random() * APOLOGIES.length)];
+        const time = new Date();
+
+        total++;
+        current.textContent = msg;
+        totalEl.textContent = total;
+        countEl.textContent = total;
+
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<div class="apology">${msg}</div><div class="time">${fmtTime(time)}</div>`;
+        logEl.prepend(row);
+
+        // Keep the log reasonable (max 200 rows)
+        const max = 200;
+        while (logEl.children.length > max) {
+          logEl.removeChild(logEl.lastChild);
+        }
+      }
+
+      function start() {
+        if (timer) return; // already running
+        timer = setInterval(addApology, 1000);
+        statusEl.textContent = 'Running';
+        startBtn.setAttribute('aria-pressed', 'true');
+        if (!startedAt) {
+          startedAt = new Date();
+          startedAtEl.textContent = fmtTime(startedAt);
+        }
+      }
+
+      function stop() {
+        if (!timer) return;
+        clearInterval(timer);
+        timer = null;
+        statusEl.textContent = 'Paused';
+        startBtn.setAttribute('aria-pressed', 'false');
+      }
+
+      function reset() {
+        stop();
+        total = 0;
+        startedAt = null;
+        current.textContent = '—';
+        totalEl.textContent = '0';
+        countEl.textContent = '0';
+        startedAtEl.textContent = '—';
+        statusEl.textContent = 'Idle';
+        logEl.innerHTML = '';
+      }
+
+      // Keyboard shortcut: Space toggles start/stop
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          timer ? stop() : start();
+        }
+      });
+
+      startBtn.addEventListener('click', start);
+      stopBtn.addEventListener('click', stop);
+      resetBtn.addEventListener('click', reset);
+
+      // Auto-start; comment out the next line if you prefer manual start
+      start();
+    })();
+  </script>
+</body>
+</html>
